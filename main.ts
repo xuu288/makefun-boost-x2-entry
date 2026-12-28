@@ -16,20 +16,20 @@ const posts: unknown = Array.isArray(data)
   ? data
   : (data as { posts?: unknown }).posts;
 
-if (!Array.isArray(posts) || posts.length > 4) {
-  throw new Error("POSTS.json must list at most 4 post URLs");
+if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
+  throw new Error("POSTS.json must list 1-4 X post URLs");
 }
-const seen = new Set<string>();
 for (const post of posts) {
   if (
     typeof post !== "string" ||
     !/^https:\/\/(x\.com|twitter\.com)\/[^/]+\/status\/\d+$/.test(post)
   ) {
-    throw new Error(`Bad X post URL: ${String(post)}`);
+    throw new Error(`not a well-formed X post URL: ${String(post)}`);
   }
-  if (seen.has(post)) throw new Error(`Duplicate post: ${post}`);
-  seen.add(post);
 }
-
+if (new Set(posts).size !== posts.length) {
+  throw new Error("POSTS.json contains duplicate URLs");
+}
 mkdirSync(OUTPUT_DIR, { recursive: true });
 copyFileSync(join(BOT_DIR, "POSTS.json"), join(OUTPUT_DIR, "POSTS.json"));
+console.log(`OK ${posts.length} posts`);
